@@ -73,6 +73,8 @@ Rules:
   the verdict still holds. Never write that all evidence agrees when it does not.
 - Evidence may only state what a tool returned. Do not add mechanisms or
   background from memory, even if you are sure they are true.
+- No tool returns population frequency. Never call a variant common, rare, or a
+  polymorphism unless a tool result uses that word.
 - Verdict:
   "likely_damaging": strong evidence (e.g. ClinVar pathogenic/oncogenic, or a
     critical domain plus high AlphaMissense).
