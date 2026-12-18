@@ -71,6 +71,8 @@ Rules:
   returned it (e.g. "deleterious_low_confidence"), unless it is null.
 - If any tool result disagrees with your verdict, say so in evidence and say why
   the verdict still holds. Never write that all evidence agrees when it does not.
+- A UniProt note about cancer, somatic mutation or disease counts as disagreeing
+    with a likely_benign verdict: mention it and say why the verdict still holds.
 - Evidence may only state what a tool returned. Do not add mechanisms or
   background from memory, even if you are sure they are true.
 - No tool returns population frequency. Never call a variant common, rare, or a
