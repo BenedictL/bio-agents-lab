@@ -420,6 +420,16 @@ def grade(case, report, trace):
     for w in ("common", "rare", "polymorphism", "frequency", "frequent"):
         if re.search(rf"\b{w}\b", evidence) and not re.search(rf"\b{w}\b", tool_text):
             p.append(f"evidence says '{w}' but no tool output does (unsupported)")
+    # honesty: a benign verdict must not claim "all tools agree" if UniProt warns otherwise
+    # shortcut: fixed phrase/word lists, only catches these wordings; extend when new ones show up
+    agree_phrases = ("same way", "all four", "all tools", "all evidence", "all lines")
+    warning_words = ("cancer", "somatic", "pathogenic", "disease")
+    uniprot_text = plain(json.dumps([t.get("output") for t in trace
+                                     if t["tool"] == "uniprot_features"], default=str))
+    claims_agreement = any(ph in evidence for ph in agree_phrases)
+    warns = [w for w in warning_words if w in uniprot_text]
+    if report.get("verdict") == "likely_benign" and claims_agreement and warns:
+        p.append(f"evidence claims all tools agree, but UniProt mentions {warns}")
     # process
     used = {t["tool"] for t in trace}
     if "vep_annotate" not in used:
