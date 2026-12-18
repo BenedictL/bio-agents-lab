@@ -1,0 +1,890 @@
+[
+  {
+    "case": {
+      "input": "rs113488022 (BRAF V600E)",
+      "gene": "BRAF",
+      "uniprot": "P15056",
+      "position": 600,
+      "protein_change": "V600E",
+      "domain_kw": "kinase",
+      "germline_kw": "conflicting",
+      "onco_kw": "oncogenic",
+      "verdict": "likely_damaging"
+    },
+    "report": {
+      "input": "rs113488022 (BRAF V600E)",
+      "gene": "BRAF",
+      "transcript": "ENST00000646891",
+      "consequence": "missense_variant",
+      "protein_change": "V600E",
+      "uniprot": "P15056",
+      "position": 600,
+      "domains": [
+        "Protein kinase (Domain, 457-717)"
+      ],
+      "plddt": 49.06,
+      "alphamissense": 0.9927,
+      "clinvar_germline": "Conflicting classifications of pathogenicity",
+      "clinvar_oncogenicity": "Oncogenic",
+      "verdict": "likely_damaging",
+      "evidence": [
+        "VEP for the T allele gives ENST00000646891 missense p.Val600Glu (V/E), UniProt P15056, SIFT 'deleterious_low_confidence', PolyPhen 'probably_damaging'.",
+        "UniProt confirms ref_residue V at position 600 inside the Protein kinase domain (457-717), and lists a known natural variant at this residue found in CRC, sarcoma, metastatic melanoma and other tumours.",
+        "AlphaFold gives pLDDT 49.06 ('very low (likely disordered)') at residue 600, which conflicts with the domain annotation, but AlphaMissense is 0.9927 (LPath) for V600E.",
+        "ClinVar record 13961 (NM_004333.6:c.1799T>A, p.Val600Glu) is 'Conflicting classifications of pathogenicity' for germline but 'Oncogenic' with clinical impact 'Tier I - Strong' somatically.",
+        "Verdict is likely_damaging because the somatic oncogenicity/Tier I classification and the near-maximal AlphaMissense score outweigh the low local pLDDT and the conflicting germline classification."
+      ]
+    },
+    "problems": [],
+    "raw_output": "{\"input\": \"rs113488022 (BRAF V600E)\", \"gene\": \"BRAF\", \"transcript\": \"ENST00000646891\", \"consequence\": \"missense_variant\", \"protein_change\": \"V600E\", \"uniprot\": \"P15056\", \"position\": 600, \"domains\": [\"Protein kinase (Domain, 457-717)\"], \"plddt\": 49.06, \"alphamissense\": 0.9927, \"clinvar_germline\": \"Conflicting classifications of pathogenicity\", \"clinvar_oncogenicity\": \"Oncogenic\", \"verdict\": \"likely_damaging\", \"evidence\": [\"VEP for the T allele gives ENST00000646891 missense p.Val600Glu (V/E), UniProt P15056, SIFT 'deleterious_low_confidence', PolyPhen 'probably_damaging'.\", \"UniProt confirms ref_residue V at position 600 inside the Protein kinase domain (457-717), and lists a known natural variant at this residue found in CRC, sarcoma, metastatic melanoma and other tumours.\", \"AlphaFold gives pLDDT 49.06 ('very low (likely disordered)') at residue 600, which conflicts with the domain annotation, but AlphaMissense is 0.9927 (LPath) for V600E.\", \"ClinVar record 13961 (NM_004333.6:c.1799T>A, p.Val600Glu) is 'Conflicting classifications of pathogenicity' for germline but 'Oncogenic' with clinical impact 'Tier I - Strong' somatically.\", \"Verdict is likely_damaging because the somatic oncogenicity/Tier I classification and the near-maximal AlphaMissense score outweigh the low local pLDDT and the conflicting germline classification.\"]}",
+    "tool_calls": [
+      {
+        "tool": "vep_annotate",
+        "input": {
+          "variant": "rs113488022"
+        },
+        "output": [
+          {
+            "allele": "C",
+            "gene": "BRAF",
+            "transcript": "ENST00000646891",
+            "consequence": [
+              "missense_variant"
+            ],
+            "impact": "MODERATE",
+            "amino_acids": "V/G",
+            "protein_start": 600,
+            "hgvsp": "ENSP00000493543.1:p.Val600Gly",
+            "uniprot": "P15056",
+            "sift": "deleterious_low_confidence",
+            "polyphen": "probably_damaging"
+          },
+          {
+            "allele": "G",
+            "gene": "BRAF",
+            "transcript": "ENST00000646891",
+            "consequence": [
+              "missense_variant"
+            ],
+            "impact": "MODERATE",
+            "amino_acids": "V/A",
+            "protein_start": 600,
+            "hgvsp": "ENSP00000493543.1:p.Val600Ala",
+            "uniprot": "P15056",
+            "sift": "deleterious_low_confidence",
+            "polyphen": "possibly_damaging"
+          },
+          {
+            "allele": "T",
+            "gene": "BRAF",
+            "transcript": "ENST00000646891",
+            "consequence": [
+              "missense_variant"
+            ],
+            "impact": "MODERATE",
+            "amino_acids": "V/E",
+            "protein_start": 600,
+            "hgvsp": "ENSP00000493543.1:p.Val600Glu",
+            "uniprot": "P15056",
+            "sift": "deleterious_low_confidence",
+            "polyphen": "probably_damaging"
+          }
+        ]
+      },
+      {
+        "tool": "uniprot_features",
+        "input": {
+          "accession": "P15056",
+          "position": 600
+        },
+        "output": {
+          "accession": "P15056",
+          "protein": "Serine/threonine-protein kinase B-raf",
+          "length": 766,
+          "ref_residue": "V",
+          "features_at_position": [
+            {
+              "type": "Domain",
+              "start": 457,
+              "end": 717,
+              "description": "Protein kinase"
+            }
+          ],
+          "known_natural_variants_here": [
+            "in a melanoma cell line; requires 2 nucleotide substitutions; dbSNP:rs121913377",
+            "in CRC; also found in sarcoma, metastatic melanoma, ovarian serous carcinoma, pilocytic astrocytoma; somatic mutation; m"
+          ]
+        }
+      },
+      {
+        "tool": "alphafold_position",
+        "input": {
+          "accession": "P15056",
+          "position": 600,
+          "substitution": "V600E"
+        },
+        "output": {
+          "model": "AF-P15056-F1",
+          "position": 600,
+          "plddt": 49.06,
+          "plddt_band": "very low (likely disordered)",
+          "alphamissense": {
+            "score": 0.9927,
+            "class": "LPath",
+            "note": "0-1, higher = more likely pathogenic"
+          }
+        }
+      },
+      {
+        "tool": "clinvar_lookup",
+        "input": {
+          "query": "rs113488022"
+        },
+        "output": [
+          {
+            "clinvar_id": "40389",
+            "title": "NM_004333.6(BRAF):c.1799T>G (p.Val600Gly)",
+            "germline": "Pathogenic",
+            "oncogenicity": null,
+            "clinical_impact": null
+          },
+          {
+            "clinvar_id": "13961",
+            "title": "NM_004333.6(BRAF):c.1799T>A (p.Val600Glu)",
+            "germline": "Conflicting classifications of pathogenicity",
+            "oncogenicity": "Oncogenic",
+            "clinical_impact": "Tier I - Strong"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "case": {
+      "input": "rs28934578 (TP53 R175H)",
+      "gene": "TP53",
+      "uniprot": "P04637",
+      "position": 175,
+      "protein_change": "R175H",
+      "domain_kw": "dna",
+      "germline_kw": "pathogenic",
+      "verdict": "likely_damaging"
+    },
+    "report": {
+      "input": "rs28934578 (TP53 R175H)",
+      "gene": "TP53",
+      "transcript": "ENST00000269305",
+      "consequence": "missense_variant",
+      "protein_change": "R175H",
+      "uniprot": "P04637",
+      "position": 175,
+      "domains": [
+        "DNA binding (102-292)",
+        "Interaction with CCAR2 (1-320)",
+        "Interaction with HIPK1 (100-370)",
+        "Required for interaction with ZNF385A (100-300)",
+        "Required for interaction with FBXO42 (113-236)",
+        "Interaction with AXIN1 (116-292)"
+      ],
+      "plddt": 96.62,
+      "alphamissense": 0.9857,
+      "clinvar_germline": "Pathogenic",
+      "clinvar_oncogenicity": "Oncogenic",
+      "verdict": "likely_damaging",
+      "evidence": [
+        "VEP returned three alleles for rs28934578; I used only the T allele matching the named change, TP53 ENST00000269305 missense p.Arg175His (UniProt P04637), excluding the R175L and R175P alleles.",
+        "UniProt confirms the reference residue at position 175 is R (matching the VEP reference) and places it inside the DNA binding domain (102-292) plus five interaction regions.",
+        "AlphaFold gives pLDDT 96.62 (very high confidence) and AlphaMissense 0.9857, classed LPath, for R175H.",
+        "ClinVar record 12374, NM_000546.6(TP53):c.524G>A (p.Arg175His), is germline Pathogenic and Oncogenic with clinical impact 'Tier I - Strong'; the separate c.524G>T p.Arg175Leu record was not used.",
+        "One tool disagrees: VEP SIFT for this exact allele returned 'tolerated' (PolyPhen null), which conflicts with the damaging verdict; the verdict still holds because ClinVar pathogenic/oncogenic classification and AlphaMissense 0.9857 at a well-ordered DNA-binding residue outweigh a single in-silico prediction."
+      ]
+    },
+    "problems": [],
+    "raw_output": "```json\n{\n  \"input\": \"rs28934578 (TP53 R175H)\",\n  \"gene\": \"TP53\",\n  \"transcript\": \"ENST00000269305\",\n  \"consequence\": \"missense_variant\",\n  \"protein_change\": \"R175H\",\n  \"uniprot\": \"P04637\",\n  \"position\": 175,\n  \"domains\": [\n    \"DNA binding (102-292)\",\n    \"Interaction with CCAR2 (1-320)\",\n    \"Interaction with HIPK1 (100-370)\",\n    \"Required for interaction with ZNF385A (100-300)\",\n    \"Required for interaction with FBXO42 (113-236)\",\n    \"Interaction with AXIN1 (116-292)\"\n  ],\n  \"plddt\": 96.62,\n  \"alphamissense\": 0.9857,\n  \"clinvar_germline\": \"Pathogenic\",\n  \"clinvar_oncogenicity\": \"Oncogenic\",\n  \"verdict\": \"likely_damaging\",\n  \"evidence\": [\n    \"VEP returned three alleles for rs28934578; I used only the T allele matching the named change, TP53 ENST00000269305 missense p.Arg175His (UniProt P04637), excluding the R175L and R175P alleles.\",\n    \"UniProt confirms the reference residue at position 175 is R (matching the VEP reference) and places it inside the DNA binding domain (102-292) plus five interaction regions.\",\n    \"AlphaFold gives pLDDT 96.62 (very high confidence) and AlphaMissense 0.9857, classed LPath, for R175H.\",\n    \"ClinVar record 12374, NM_000546.6(TP53):c.524G>A (p.Arg175His), is germline Pathogenic and Oncogenic with clinical impact 'Tier I - Strong'; the separate c.524G>T p.Arg175Leu record was not used.\",\n    \"One tool disagrees: VEP SIFT for this exact allele returned 'tolerated' (PolyPhen null), which conflicts with the damaging verdict; the verdict still holds because ClinVar pathogenic/oncogenic classification and AlphaMissense 0.9857 at a well-ordered DNA-binding residue outweigh a single in-silico prediction.\"\n  ]\n}\n```",
+    "tool_calls": [
+      {
+        "tool": "vep_annotate",
+        "input": {
+          "variant": "rs28934578"
+        },
+        "output": {
+          "error": "HTTPError: 500 Server Error: Internal Server Error for url: https://rest.ensembl.org/vep/human/id/rs28934578?canonical=1&uniprot=1&hgvs=1"
+        }
+      },
+      {
+        "tool": "vep_annotate",
+        "input": {
+          "variant": "rs28934578"
+        },
+        "output": [
+          {
+            "allele": "A",
+            "gene": "TP53",
+            "transcript": "ENST00000269305",
+            "consequence": [
+              "missense_variant"
+            ],
+            "impact": "MODERATE",
+            "amino_acids": "R/L",
+            "protein_start": 175,
+            "hgvsp": "ENSP00000269305.4:p.Arg175Leu",
+            "uniprot": "P04637",
+            "sift": "deleterious",
+            "polyphen": null
+          },
+          {
+            "allele": "G",
+            "gene": "TP53",
+            "transcript": "ENST00000269305",
+            "consequence": [
+              "missense_variant"
+            ],
+            "impact": "MODERATE",
+            "amino_acids": "R/P",
+            "protein_start": 175,
+            "hgvsp": "ENSP00000269305.4:p.Arg175Pro",
+            "uniprot": "P04637",
+            "sift": "deleterious",
+            "polyphen": null
+          },
+          {
+            "allele": "T",
+            "gene": "TP53",
+            "transcript": "ENST00000269305",
+            "consequence": [
+              "missense_variant"
+            ],
+            "impact": "MODERATE",
+            "amino_acids": "R/H",
+            "protein_start": 175,
+            "hgvsp": "ENSP00000269305.4:p.Arg175His",
+            "uniprot": "P04637",
+            "sift": "tolerated",
+            "polyphen": null
+          }
+        ]
+      },
+      {
+        "tool": "uniprot_features",
+        "input": {
+          "accession": "P04637",
+          "position": 175
+        },
+        "output": {
+          "accession": "P04637",
+          "protein": "Cellular tumor antigen p53",
+          "length": 393,
+          "ref_residue": "R",
+          "features_at_position": [
+            {
+              "type": "DNA binding",
+              "start": 102,
+              "end": 292,
+              "description": ""
+            },
+            {
+              "type": "Region",
+              "start": 1,
+              "end": 320,
+              "description": "Interaction with CCAR2"
+            },
+            {
+              "type": "Region",
+              "start": 100,
+              "end": 370,
+              "description": "Interaction with HIPK1"
+            },
+            {
+              "type": "Region",
+              "start": 100,
+              "end": 300,
+              "description": "Required for interaction with ZNF385A"
+            },
+            {
+              "type": "Region",
+              "start": 113,
+              "end": 236,
+              "description": "Required for interaction with FBXO42"
+            },
+            {
+              "type": "Region",
+              "start": 116,
+              "end": 292,
+              "description": "Interaction with AXIN1"
+            }
+          ],
+          "known_natural_variants_here": [
+            "in sporadic cancers; somatic mutation; dbSNP:rs138729528",
+            "in LFS; germline mutation and in sporadic cancers; somatic mutation; dbSNP:rs138729528",
+            "in LFS; germline mutation and in sporadic cancers; somatic mutation; does not induce SNAI1 degradation; reduces interact"
+          ]
+        }
+      },
+      {
+        "tool": "alphafold_position",
+        "input": {
+          "accession": "P04637",
+          "position": 175,
+          "substitution": "R175H"
+        },
+        "output": {
+          "model": "AF-P04637-F1",
+          "position": 175,
+          "plddt": 96.62,
+          "plddt_band": "very high",
+          "alphamissense": {
+            "score": 0.9857,
+            "class": "LPath",
+            "note": "0-1, higher = more likely pathogenic"
+          }
+        }
+      },
+      {
+        "tool": "clinvar_lookup",
+        "input": {
+          "query": "rs28934578"
+        },
+        "output": [
+          {
+            "clinvar_id": "182963",
+            "title": "NM_000546.6(TP53):c.524G>T (p.Arg175Leu)",
+            "germline": "Likely pathogenic",
+            "oncogenicity": null,
+            "clinical_impact": null
+          },
+          {
+            "clinvar_id": "12374",
+            "title": "NM_000546.6(TP53):c.524G>A (p.Arg175His)",
+            "germline": "Pathogenic",
+            "oncogenicity": "Oncogenic",
+            "clinical_impact": "Tier I - Strong"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "case": {
+      "input": "rs113993960 (CFTR F508del)",
+      "gene": "CFTR",
+      "uniprot": "P13569",
+      "position": 508,
+      "protein_change": "F508del",
+      "domain_kw": "abc",
+      "germline_kw": "pathogenic",
+      "alphamissense_null": true,
+      "verdict": "likely_damaging"
+    },
+    "report": {
+      "input": "rs113993960 (CFTR F508del)",
+      "gene": "CFTR",
+      "transcript": "ENST00000003084",
+      "consequence": "inframe_deletion",
+      "protein_change": "F508del",
+      "uniprot": "P13569",
+      "position": 508,
+      "domains": [
+        "Topological domain: Cytoplasmic (359-858)",
+        "Domain: ABC transporter 1 (423-646)"
+      ],
+      "plddt": 90.12,
+      "alphamissense": null,
+      "clinvar_germline": "Pathogenic",
+      "clinvar_oncogenicity": null,
+      "verdict": "likely_damaging",
+      "evidence": [
+        "VEP for rs113993960 returns the allele T with consequence inframe_deletion, hgvsp ENSP00000003084.6:p.Phe508del, protein_start 507, UniProt P13569; SIFT and PolyPhen are null for this allele.",
+        "UniProt P13569 confirms the reference residue at position 508 is F and places it in the cytoplasmic topological domain (359-858) and the ABC transporter 1 domain (423-646); the natural-variant annotation at this position states 'in CF ... most common mutation in Caucasian CF chromosomes; impairs protein folding and stability'.",
+        "AlphaFold AF-P13569-F1 gives pLDDT 90.12 (very high confidence) at residue 508; AlphaMissense is null because this is a deletion, not a missense substitution.",
+        "ClinVar record 7105 'NM_000492.3(CFTR):c.1521_1523del (p.Phe508del)' is classified Pathogenic for germline, with no oncogenicity record; a second record (634837) is a complex allele also Pathogenic.",
+        "Verdict is likely_damaging based on the ClinVar Pathogenic classification plus the residue lying in a well-ordered, annotated ABC transporter 1 domain; no tool result conflicts with this."
+      ]
+    },
+    "problems": [],
+    "raw_output": "{\"input\": \"rs113993960 (CFTR F508del)\", \"gene\": \"CFTR\", \"transcript\": \"ENST00000003084\", \"consequence\": \"inframe_deletion\", \"protein_change\": \"F508del\", \"uniprot\": \"P13569\", \"position\": 508, \"domains\": [\"Topological domain: Cytoplasmic (359-858)\", \"Domain: ABC transporter 1 (423-646)\"], \"plddt\": 90.12, \"alphamissense\": null, \"clinvar_germline\": \"Pathogenic\", \"clinvar_oncogenicity\": null, \"verdict\": \"likely_damaging\", \"evidence\": [\"VEP for rs113993960 returns the allele T with consequence inframe_deletion, hgvsp ENSP00000003084.6:p.Phe508del, protein_start 507, UniProt P13569; SIFT and PolyPhen are null for this allele.\", \"UniProt P13569 confirms the reference residue at position 508 is F and places it in the cytoplasmic topological domain (359-858) and the ABC transporter 1 domain (423-646); the natural-variant annotation at this position states 'in CF ... most common mutation in Caucasian CF chromosomes; impairs protein folding and stability'.\", \"AlphaFold AF-P13569-F1 gives pLDDT 90.12 (very high confidence) at residue 508; AlphaMissense is null because this is a deletion, not a missense substitution.\", \"ClinVar record 7105 'NM_000492.3(CFTR):c.1521_1523del (p.Phe508del)' is classified Pathogenic for germline, with no oncogenicity record; a second record (634837) is a complex allele also Pathogenic.\", \"Verdict is likely_damaging based on the ClinVar Pathogenic classification plus the residue lying in a well-ordered, annotated ABC transporter 1 domain; no tool result conflicts with this.\"]}",
+    "tool_calls": [
+      {
+        "tool": "vep_annotate",
+        "input": {
+          "variant": "rs113993960"
+        },
+        "output": {
+          "error": "HTTPError: 500 Server Error: Internal Server Error for url: https://rest.ensembl.org/vep/human/id/rs113993960?canonical=1&uniprot=1&hgvs=1"
+        }
+      },
+      {
+        "tool": "vep_annotate",
+        "input": {
+          "variant": "rs113993960"
+        },
+        "output": [
+          {
+            "allele": "T",
+            "gene": "CFTR",
+            "transcript": "ENST00000003084",
+            "consequence": [
+              "inframe_deletion"
+            ],
+            "impact": "MODERATE",
+            "amino_acids": "IF/I",
+            "protein_start": 507,
+            "hgvsp": "ENSP00000003084.6:p.Phe508del",
+            "uniprot": "P13569",
+            "sift": null,
+            "polyphen": null
+          },
+          {
+            "allele": "TCTTCTT",
+            "gene": "CFTR",
+            "transcript": "ENST00000003084",
+            "consequence": [
+              "inframe_insertion"
+            ],
+            "impact": "MODERATE",
+            "amino_acids": "IF/IFF",
+            "protein_start": 507,
+            "hgvsp": "ENSP00000003084.6:p.Phe508dup",
+            "uniprot": "P13569",
+            "sift": null,
+            "polyphen": null
+          },
+          {
+            "allele": "T",
+            "gene": "CFTR-AS1",
+            "transcript": "ENST00000441019",
+            "consequence": [
+              "downstream_gene_variant"
+            ],
+            "impact": "MODIFIER",
+            "amino_acids": null,
+            "protein_start": null,
+            "hgvsp": null,
+            "uniprot": null,
+            "sift": null,
+            "polyphen": null
+          },
+          {
+            "allele": "TCTTCTT",
+            "gene": "CFTR-AS1",
+            "transcript": "ENST00000441019",
+            "consequence": [
+              "downstream_gene_variant"
+            ],
+            "impact": "MODIFIER",
+            "amino_acids": null,
+            "protein_start": null,
+            "hgvsp": null,
+            "uniprot": null,
+            "sift": null,
+            "polyphen": null
+          }
+        ]
+      },
+      {
+        "tool": "clinvar_lookup",
+        "input": {
+          "query": "rs113993960"
+        },
+        "output": [
+          {
+            "clinvar_id": "634837",
+            "title": "NM_000492.3(CFTR):c.[1521_1523delCTT;3080T>C]",
+            "germline": "Pathogenic",
+            "oncogenicity": null,
+            "clinical_impact": null
+          },
+          {
+            "clinvar_id": "7105",
+            "title": "NM_000492.3(CFTR):c.1521_1523del (p.Phe508del)",
+            "germline": "Pathogenic",
+            "oncogenicity": null,
+            "clinical_impact": null
+          }
+        ]
+      },
+      {
+        "tool": "uniprot_features",
+        "input": {
+          "accession": "P13569",
+          "position": 508
+        },
+        "output": {
+          "accession": "P13569",
+          "protein": "Cystic fibrosis transmembrane conductance regulator",
+          "length": 1480,
+          "ref_residue": "F",
+          "features_at_position": [
+            {
+              "type": "Topological domain",
+              "start": 359,
+              "end": 858,
+              "description": "Cytoplasmic"
+            },
+            {
+              "type": "Domain",
+              "start": 423,
+              "end": 646,
+              "description": "ABC transporter 1"
+            }
+          ],
+          "known_natural_variants_here": [
+            "in CF",
+            "in dbSNP:rs74571530",
+            "in CF and CBAVD; most common mutation in Caucasian CF chromosomes; impairs protein folding and stability; causes local c"
+          ]
+        }
+      },
+      {
+        "tool": "alphafold_position",
+        "input": {
+          "accession": "P13569",
+          "position": 508
+        },
+        "output": {
+          "model": "AF-P13569-F1",
+          "position": 508,
+          "plddt": 90.12,
+          "plddt_band": "very high",
+          "alphamissense": null
+        }
+      }
+    ]
+  },
+  {
+    "case": {
+      "input": "rs1042522 (TP53 P72R)",
+      "gene": "TP53",
+      "uniprot": "P04637",
+      "position": 72,
+      "protein_change": "P72R",
+      "germline_kw": "benign",
+      "verdict": "likely_benign"
+    },
+    "report": {
+      "input": "rs1042522 (TP53 P72R)",
+      "gene": "TP53",
+      "transcript": "ENST00000269305",
+      "consequence": "missense_variant",
+      "protein_change": "P72R",
+      "uniprot": "P04637",
+      "position": 72,
+      "domains": [
+        "Interaction with CCAR2 (Region 1-320)",
+        "Interaction with HRMT1L2 (Region 1-83)",
+        "Disordered (Region 50-96)",
+        "Interaction with WWOX (Region 66-110)",
+        "Pro residues (Compositional bias 69-90)"
+      ],
+      "plddt": 48.25,
+      "alphamissense": 0.0724,
+      "clinvar_germline": "Benign",
+      "clinvar_oncogenicity": "Benign",
+      "verdict": "likely_benign",
+      "evidence": [
+        "VEP for rs1042522 returned the C allele as p.Pro72Arg (ENSP00000269305.4:p.Pro72Arg, UniProt P04637) with SIFT 'tolerated' and PolyPhen 'benign'.",
+        "UniProt features confirm the reference residue at position 72 is P, and the residue lies in a 'Disordered' region (50-96) and a 'Pro residues' compositional bias (69-90), not a catalytic or DNA-binding site.",
+        "AlphaFold gives pLDDT 48.25 ('very low (likely disordered)') at residue 72 and an AlphaMissense score of 0.0724 (class LBen) for P72R.",
+        "ClinVar record 12351 (NM_000546.6(TP53):c.215C>G, p.Pro72Arg) is classified Benign for germline and Benign for oncogenicity, matching the exact protein change.",
+        "All four tool results point the same way: a benign common polymorphism in a disordered, proline-rich stretch of p53."
+      ]
+    },
+    "problems": [],
+    "raw_output": "{\"input\": \"rs1042522 (TP53 P72R)\", \"gene\": \"TP53\", \"transcript\": \"ENST00000269305\", \"consequence\": \"missense_variant\", \"protein_change\": \"P72R\", \"uniprot\": \"P04637\", \"position\": 72, \"domains\": [\"Interaction with CCAR2 (Region 1-320)\", \"Interaction with HRMT1L2 (Region 1-83)\", \"Disordered (Region 50-96)\", \"Interaction with WWOX (Region 66-110)\", \"Pro residues (Compositional bias 69-90)\"], \"plddt\": 48.25, \"alphamissense\": 0.0724, \"clinvar_germline\": \"Benign\", \"clinvar_oncogenicity\": \"Benign\", \"verdict\": \"likely_benign\", \"evidence\": [\"VEP for rs1042522 returned the C allele as p.Pro72Arg (ENSP00000269305.4:p.Pro72Arg, UniProt P04637) with SIFT 'tolerated' and PolyPhen 'benign'.\", \"UniProt features confirm the reference residue at position 72 is P, and the residue lies in a 'Disordered' region (50-96) and a 'Pro residues' compositional bias (69-90), not a catalytic or DNA-binding site.\", \"AlphaFold gives pLDDT 48.25 ('very low (likely disordered)') at residue 72 and an AlphaMissense score of 0.0724 (class LBen) for P72R.\", \"ClinVar record 12351 (NM_000546.6(TP53):c.215C>G, p.Pro72Arg) is classified Benign for germline and Benign for oncogenicity, matching the exact protein change.\", \"All four tool results point the same way: a benign common polymorphism in a disordered, proline-rich stretch of p53.\"]}",
+    "tool_calls": [
+      {
+        "tool": "vep_annotate",
+        "input": {
+          "variant": "rs1042522"
+        },
+        "output": {
+          "error": "HTTPError: 500 Server Error: Internal Server Error for url: https://rest.ensembl.org/vep/human/id/rs1042522?canonical=1&uniprot=1&hgvs=1"
+        }
+      },
+      {
+        "tool": "vep_annotate",
+        "input": {
+          "variant": "rs1042522"
+        },
+        "output": {
+          "error": "ReadTimeout: HTTPSConnectionPool(host='rest.ensembl.org', port=443): Read timed out. (read timeout=15)"
+        }
+      },
+      {
+        "tool": "vep_annotate",
+        "input": {
+          "variant": "rs1042522"
+        },
+        "output": [
+          {
+            "allele": "A",
+            "gene": "TP53",
+            "transcript": "ENST00000269305",
+            "consequence": [
+              "missense_variant"
+            ],
+            "impact": "MODERATE",
+            "amino_acids": "P/L",
+            "protein_start": 72,
+            "hgvsp": "ENSP00000269305.4:p.Pro72Leu",
+            "uniprot": "P04637",
+            "sift": "tolerated",
+            "polyphen": "benign"
+          },
+          {
+            "allele": "C",
+            "gene": "TP53",
+            "transcript": "ENST00000269305",
+            "consequence": [
+              "missense_variant"
+            ],
+            "impact": "MODERATE",
+            "amino_acids": "P/R",
+            "protein_start": 72,
+            "hgvsp": "ENSP00000269305.4:p.Pro72Arg",
+            "uniprot": "P04637",
+            "sift": "tolerated",
+            "polyphen": "benign"
+          },
+          {
+            "allele": "T",
+            "gene": "TP53",
+            "transcript": "ENST00000269305",
+            "consequence": [
+              "missense_variant"
+            ],
+            "impact": "MODERATE",
+            "amino_acids": "P/H",
+            "protein_start": 72,
+            "hgvsp": "ENSP00000269305.4:p.Pro72His",
+            "uniprot": "P04637",
+            "sift": "deleterious",
+            "polyphen": "benign"
+          }
+        ]
+      },
+      {
+        "tool": "uniprot_features",
+        "input": {
+          "accession": "P04637",
+          "position": 72
+        },
+        "output": {
+          "accession": "P04637",
+          "protein": "Cellular tumor antigen p53",
+          "length": 393,
+          "ref_residue": "P",
+          "features_at_position": [
+            {
+              "type": "Region",
+              "start": 1,
+              "end": 320,
+              "description": "Interaction with CCAR2"
+            },
+            {
+              "type": "Region",
+              "start": 1,
+              "end": 83,
+              "description": "Interaction with HRMT1L2"
+            },
+            {
+              "type": "Region",
+              "start": 50,
+              "end": 96,
+              "description": "Disordered"
+            },
+            {
+              "type": "Region",
+              "start": 66,
+              "end": 110,
+              "description": "Interaction with WWOX"
+            },
+            {
+              "type": "Compositional bias",
+              "start": 69,
+              "end": 90,
+              "description": "Pro residues"
+            }
+          ],
+          "known_natural_variants_here": [
+            "in sporadic cancers; somatic mutation; requires 2 nucleotide substitutions; dbSNP:rs730882014",
+            "in sporadic cancers; somatic mutation; requires 2 nucleotide substitutions",
+            "in sporadic cancers; somatic mutation; dbSNP:rs1042522"
+          ]
+        }
+      },
+      {
+        "tool": "alphafold_position",
+        "input": {
+          "accession": "P04637",
+          "position": 72,
+          "substitution": "P72R"
+        },
+        "output": {
+          "model": "AF-P04637-F1",
+          "position": 72,
+          "plddt": 48.25,
+          "plddt_band": "very low (likely disordered)",
+          "alphamissense": {
+            "score": 0.0724,
+            "class": "LBen",
+            "note": "0-1, higher = more likely pathogenic"
+          }
+        }
+      },
+      {
+        "tool": "clinvar_lookup",
+        "input": {
+          "query": "rs1042522"
+        },
+        "output": [
+          {
+            "clinvar_id": "864652",
+            "title": "NM_000546.6(TP53):c.215C>T (p.Pro72Leu)",
+            "germline": "Conflicting classifications of pathogenicity",
+            "oncogenicity": null,
+            "clinical_impact": null
+          },
+          {
+            "clinvar_id": "185120",
+            "title": "NM_000546.6(TP53):c.215C>A (p.Pro72His)",
+            "germline": "Benign",
+            "oncogenicity": null,
+            "clinical_impact": null
+          },
+          {
+            "clinvar_id": "165560",
+            "title": "NM_000546.6(TP53):c.215= (p.Pro72=)",
+            "germline": "Benign",
+            "oncogenicity": null,
+            "clinical_impact": null
+          },
+          {
+            "clinvar_id": "12351",
+            "title": "NM_000546.6(TP53):c.215C>G (p.Pro72Arg)",
+            "germline": "Benign",
+            "oncogenicity": "Benign",
+            "clinical_impact": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "case": {
+      "input": "rs4988235 (LCT -13910C>T)",
+      "position": null,
+      "verdict": "no_protein_change"
+    },
+    "report": {
+      "input": "rs4988235 (LCT -13910C>T)",
+      "gene": "MCM6",
+      "transcript": "ENST00000264156",
+      "consequence": "intron_variant",
+      "protein_change": null,
+      "uniprot": null,
+      "position": null,
+      "domains": [],
+      "plddt": null,
+      "alphamissense": null,
+      "clinvar_germline": "association",
+      "clinvar_oncogenicity": null,
+      "verdict": "no_protein_change",
+      "evidence": [
+        "VEP annotates all three alleles of rs4988235 (A, C, T) as intron_variant in MCM6 (ENST00000264156) with MODIFIER impact and amino_acids/hgvsp = null, so no protein-level change is reported.",
+        "Because there is no protein change, the UniProt and AlphaFold steps were skipped (protein fields set to null).",
+        "ClinVar record 7685 titles this variant 'NM_002299.2(LCT):c.-13907C>T', i.e. an upstream/non-coding LCT notation, consistent with the non-coding VEP result.",
+        "ClinVar germline classification is 'association' and oncogenicity is null; no SIFT or PolyPhen values were returned by VEP."
+      ]
+    },
+    "problems": [],
+    "raw_output": "{\"input\": \"rs4988235 (LCT -13910C>T)\", \"gene\": \"MCM6\", \"transcript\": \"ENST00000264156\", \"consequence\": \"intron_variant\", \"protein_change\": null, \"uniprot\": null, \"position\": null, \"domains\": [], \"plddt\": null, \"alphamissense\": null, \"clinvar_germline\": \"association\", \"clinvar_oncogenicity\": null, \"verdict\": \"no_protein_change\", \"evidence\": [\"VEP annotates all three alleles of rs4988235 (A, C, T) as intron_variant in MCM6 (ENST00000264156) with MODIFIER impact and amino_acids/hgvsp = null, so no protein-level change is reported.\", \"Because there is no protein change, the UniProt and AlphaFold steps were skipped (protein fields set to null).\", \"ClinVar record 7685 titles this variant 'NM_002299.2(LCT):c.-13907C>T', i.e. an upstream/non-coding LCT notation, consistent with the non-coding VEP result.\", \"ClinVar germline classification is 'association' and oncogenicity is null; no SIFT or PolyPhen values were returned by VEP.\"]}",
+    "tool_calls": [
+      {
+        "tool": "vep_annotate",
+        "input": {
+          "variant": "rs4988235"
+        },
+        "output": {
+          "error": "ReadTimeout: HTTPSConnectionPool(host='rest.ensembl.org', port=443): Read timed out. (read timeout=15)"
+        }
+      },
+      {
+        "tool": "vep_annotate",
+        "input": {
+          "variant": "rs4988235"
+        },
+        "output": {
+          "error": "ReadTimeout: HTTPSConnectionPool(host='rest.ensembl.org', port=443): Read timed out. (read timeout=15)"
+        }
+      },
+      {
+        "tool": "clinvar_lookup",
+        "input": {
+          "query": "rs4988235"
+        },
+        "output": [
+          {
+            "clinvar_id": "7685",
+            "title": "NM_002299.2(LCT):c.-13907C>T",
+            "germline": "association",
+            "oncogenicity": null,
+            "clinical_impact": null
+          }
+        ]
+      },
+      {
+        "tool": "vep_annotate",
+        "input": {
+          "variant": "rs4988235"
+        },
+        "output": [
+          {
+            "allele": "A",
+            "gene": "MCM6",
+            "transcript": "ENST00000264156",
+            "consequence": [
+              "intron_variant"
+            ],
+            "impact": "MODIFIER",
+            "amino_acids": null,
+            "protein_start": null,
+            "hgvsp": null,
+            "uniprot": "Q14566",
+            "sift": null,
+            "polyphen": null
+          },
+          {
+            "allele": "C",
+            "gene": "MCM6",
+            "transcript": "ENST00000264156",
+            "consequence": [
+              "intron_variant"
+            ],
+            "impact": "MODIFIER",
+            "amino_acids": null,
+            "protein_start": null,
+            "hgvsp": null,
+            "uniprot": "Q14566",
+            "sift": null,
+            "polyphen": null
+          },
+          {
+            "allele": "T",
+            "gene": "MCM6",
+            "transcript": "ENST00000264156",
+            "consequence": [
+              "intron_variant"
+            ],
+            "impact": "MODIFIER",
+            "amino_acids": null,
+            "protein_start": null,
+            "hgvsp": null,
+            "uniprot": "Q14566",
+            "sift": null,
+            "polyphen": null
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,252 @@
+{
+  "rs113488022": [
+    {
+      "allele": "C",
+      "gene": "BRAF",
+      "transcript": "ENST00000646891",
+      "consequence": [
+        "missense_variant"
+      ],
+      "impact": "MODERATE",
+      "amino_acids": "V/G",
+      "protein_start": 600,
+      "hgvsp": "ENSP00000493543.1:p.Val600Gly",
+      "uniprot": "P15056",
+      "sift": "deleterious_low_confidence",
+      "polyphen": "probably_damaging"
+    },
+    {
+      "allele": "G",
+      "gene": "BRAF",
+      "transcript": "ENST00000646891",
+      "consequence": [
+        "missense_variant"
+      ],
+      "impact": "MODERATE",
+      "amino_acids": "V/A",
+      "protein_start": 600,
+      "hgvsp": "ENSP00000493543.1:p.Val600Ala",
+      "uniprot": "P15056",
+      "sift": "deleterious_low_confidence",
+      "polyphen": "possibly_damaging"
+    },
+    {
+      "allele": "T",
+      "gene": "BRAF",
+      "transcript": "ENST00000646891",
+      "consequence": [
+        "missense_variant"
+      ],
+      "impact": "MODERATE",
+      "amino_acids": "V/E",
+      "protein_start": 600,
+      "hgvsp": "ENSP00000493543.1:p.Val600Glu",
+      "uniprot": "P15056",
+      "sift": "deleterious_low_confidence",
+      "polyphen": "probably_damaging"
+    }
+  ],
+  "rs28934578": [
+    {
+      "allele": "A",
+      "gene": "TP53",
+      "transcript": "ENST00000269305",
+      "consequence": [
+        "missense_variant"
+      ],
+      "impact": "MODERATE",
+      "amino_acids": "R/L",
+      "protein_start": 175,
+      "hgvsp": "ENSP00000269305.4:p.Arg175Leu",
+      "uniprot": "P04637",
+      "sift": "deleterious",
+      "polyphen": null
+    },
+    {
+      "allele": "G",
+      "gene": "TP53",
+      "transcript": "ENST00000269305",
+      "consequence": [
+        "missense_variant"
+      ],
+      "impact": "MODERATE",
+      "amino_acids": "R/P",
+      "protein_start": 175,
+      "hgvsp": "ENSP00000269305.4:p.Arg175Pro",
+      "uniprot": "P04637",
+      "sift": "deleterious",
+      "polyphen": null
+    },
+    {
+      "allele": "T",
+      "gene": "TP53",
+      "transcript": "ENST00000269305",
+      "consequence": [
+        "missense_variant"
+      ],
+      "impact": "MODERATE",
+      "amino_acids": "R/H",
+      "protein_start": 175,
+      "hgvsp": "ENSP00000269305.4:p.Arg175His",
+      "uniprot": "P04637",
+      "sift": "tolerated",
+      "polyphen": null
+    }
+  ],
+  "rs113993960": [
+    {
+      "allele": "T",
+      "gene": "CFTR",
+      "transcript": "ENST00000003084",
+      "consequence": [
+        "inframe_deletion"
+      ],
+      "impact": "MODERATE",
+      "amino_acids": "IF/I",
+      "protein_start": 507,
+      "hgvsp": "ENSP00000003084.6:p.Phe508del",
+      "uniprot": "P13569",
+      "sift": null,
+      "polyphen": null
+    },
+    {
+      "allele": "TCTTCTT",
+      "gene": "CFTR",
+      "transcript": "ENST00000003084",
+      "consequence": [
+        "inframe_insertion"
+      ],
+      "impact": "MODERATE",
+      "amino_acids": "IF/IFF",
+      "protein_start": 507,
+      "hgvsp": "ENSP00000003084.6:p.Phe508dup",
+      "uniprot": "P13569",
+      "sift": null,
+      "polyphen": null
+    },
+    {
+      "allele": "T",
+      "gene": "CFTR-AS1",
+      "transcript": "ENST00000441019",
+      "consequence": [
+        "downstream_gene_variant"
+      ],
+      "impact": "MODIFIER",
+      "amino_acids": null,
+      "protein_start": null,
+      "hgvsp": null,
+      "uniprot": null,
+      "sift": null,
+      "polyphen": null
+    },
+    {
+      "allele": "TCTTCTT",
+      "gene": "CFTR-AS1",
+      "transcript": "ENST00000441019",
+      "consequence": [
+        "downstream_gene_variant"
+      ],
+      "impact": "MODIFIER",
+      "amino_acids": null,
+      "protein_start": null,
+      "hgvsp": null,
+      "uniprot": null,
+      "sift": null,
+      "polyphen": null
+    }
+  ],
+  "rs1042522": [
+    {
+      "allele": "A",
+      "gene": "TP53",
+      "transcript": "ENST00000269305",
+      "consequence": [
+        "missense_variant"
+      ],
+      "impact": "MODERATE",
+      "amino_acids": "P/L",
+      "protein_start": 72,
+      "hgvsp": "ENSP00000269305.4:p.Pro72Leu",
+      "uniprot": "P04637",
+      "sift": "tolerated",
+      "polyphen": "benign"
+    },
+    {
+      "allele": "C",
+      "gene": "TP53",
+      "transcript": "ENST00000269305",
+      "consequence": [
+        "missense_variant"
+      ],
+      "impact": "MODERATE",
+      "amino_acids": "P/R",
+      "protein_start": 72,
+      "hgvsp": "ENSP00000269305.4:p.Pro72Arg",
+      "uniprot": "P04637",
+      "sift": "tolerated",
+      "polyphen": "benign"
+    },
+    {
+      "allele": "T",
+      "gene": "TP53",
+      "transcript": "ENST00000269305",
+      "consequence": [
+        "missense_variant"
+      ],
+      "impact": "MODERATE",
+      "amino_acids": "P/H",
+      "protein_start": 72,
+      "hgvsp": "ENSP00000269305.4:p.Pro72His",
+      "uniprot": "P04637",
+      "sift": "deleterious",
+      "polyphen": "benign"
+    }
+  ],
+  "rs4988235": [
+    {
+      "allele": "A",
+      "gene": "MCM6",
+      "transcript": "ENST00000264156",
+      "consequence": [
+        "intron_variant"
+      ],
+      "impact": "MODIFIER",
+      "amino_acids": null,
+      "protein_start": null,
+      "hgvsp": null,
+      "uniprot": "Q14566",
+      "sift": null,
+      "polyphen": null
+    },
+    {
+      "allele": "C",
+      "gene": "MCM6",
+      "transcript": "ENST00000264156",
+      "consequence": [
+        "intron_variant"
+      ],
+      "impact": "MODIFIER",
+      "amino_acids": null,
+      "protein_start": null,
+      "hgvsp": null,
+      "uniprot": "Q14566",
+      "sift": null,
+      "polyphen": null
+    },
+    {
+      "allele": "T",
+      "gene": "MCM6",
+      "transcript": "ENST00000264156",
+      "consequence": [
+        "intron_variant"
+      ],
+      "impact": "MODIFIER",
+      "amino_acids": null,
+      "protein_start": null,
+      "hgvsp": null,
+      "uniprot": "Q14566",
+      "sift": null,
+      "polyphen": null
+    }
+  ]
+}

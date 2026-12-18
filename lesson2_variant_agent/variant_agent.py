@@ -1,0 +1,485 @@
+"""
+LESSON 2 - Variant-to-protein impact agent (genomics + proteomics)
+==================================================================
+Input : a variant, e.g.  "rs113488022 (BRAF V600E)"
+Output: JSON impact report, every fact taken from a tool:
+
+    DNA  --Ensembl VEP-->  gene, transcript, consequence, protein change
+         --UniProt------>  domains / sites at that residue
+         --AlphaFold DB->  structure confidence (pLDDT) + AlphaMissense score
+         --ClinVar------>  clinical classification
+         --the model---->  verdict + evidence
+
+All four APIs are free and need no key. Only the LLM needs your key.
+
+Setup (same as Lesson 1):
+    pip install openai requests
+    export PROVIDER=nvidia API_KEY=nvapi-...
+    # optional: export MODEL=...   (must support tool calling)
+
+Run:
+    python variant_agent.py "rs113488022 (BRAF V600E)"
+    python variant_agent.py --test-tools     # check the 4 APIs, no LLM, no credits
+    python variant_agent.py --regrade baseline_trace.json   # re-score a saved run, no credits
+    python variant_agent.py --eval           # ~5 agent runs, roughly 30-50 credits
+"""
+import csv
+import io
+import json
+import os
+import re
+import sys
+import time
+from functools import lru_cache
+
+import requests
+from openai import OpenAI, RateLimitError
+
+# ---------------------------------------------------------------- LLM provider
+PROVIDERS = {
+    "nvidia": ("https://integrate.api.nvidia.com/v1", "qwen/qwen4-35b-a3b"),
+    "groq":   ("https://api.groq.com/openai/v1", "llama-3.3-70b-versatile"),
+    "gemini": ("https://generativelanguage.googleapis.com/v1beta/openai/", "gemini-2.5-flash"),
+    "ollama": ("http://localhost:11434/v1", "qwen3:8b"),
+}
+PROVIDER = os.environ.get("PROVIDER", "nvidia")
+BASE_URL, DEFAULT_MODEL = PROVIDERS[PROVIDER]
+MODEL = os.environ.get("MODEL", DEFAULT_MODEL)
+client = OpenAI(base_url=BASE_URL, api_key=os.environ.get("API_KEY", "ollama"))
+
+# ================================================================ INSTRUCTIONS
+SYSTEM = """You are a variant interpretation assistant for a bioinformatics lab.
+You trace one human genetic variant from DNA to protein and report its likely impact.
+
+Workflow (follow in order, skip steps that do not apply):
+1. vep_annotate(variant id) -> gene, canonical transcript, consequence, protein change, UniProt ID.
+   - An rsID can carry SEVERAL alternative alleles. If the user names the change
+     (e.g. "V600E"), use ONLY the allele whose amino_acids/hgvsp match it.
+   - If there is no protein change (intronic, intergenic, UTR, regulatory), STOP the
+     protein steps: set protein fields to null and verdict "no_protein_change".
+2. uniprot_features(accession, position) -> domains and sites at that residue.
+   Check that ref_residue matches the reference amino acid. If not, say so in evidence.
+3. alphafold_position(accession, position, substitution) -> pLDDT and AlphaMissense.
+   substitution is one-letter like "V600E"; omit it for deletions/frameshifts.
+4. clinvar_lookup(rsID) -> pick the record whose title matches the exact protein change.
+   Germline classification and oncogenicity (somatic) are DIFFERENT things: report both.
+
+Rules:
+- Every number and classification you report must come from a tool result. Never
+  fill a field from memory. If a tool returned nothing, the field is null.
+- In evidence, quote the SIFT value for the matching allele exactly as the tool
+  returned it (e.g. "deleterious_low_confidence"), unless it is null.
+- If any tool result disagrees with your verdict, say so in evidence and say why
+  the verdict still holds. Never write that all evidence agrees when it does not.
+- Evidence may only state what a tool returned. Do not add mechanisms or
+  background from memory, even if you are sure they are true.
+- Verdict:
+  "likely_damaging": strong evidence (e.g. ClinVar pathogenic/oncogenic, or a
+    critical domain plus high AlphaMissense).
+  "likely_benign": ClinVar benign or low AlphaMissense in a disordered region.
+  "uncertain": evidence is weak or conflicting.
+  "no_protein_change": the variant does not change the protein.
+
+Final answer: ONLY one JSON object:
+{"input": str, "gene": str|null, "transcript": str|null, "consequence": str|null,
+ "protein_change": str|null,        // one-letter, e.g. "V600E", "F508del"
+ "uniprot": str|null, "position": int|null,
+ "domains": [str],                  // domain/region/site names at the residue
+ "plddt": float|null, "alphamissense": float|null,
+ "clinvar_germline": str|null, "clinvar_oncogenicity": str|null,
+ "verdict": "likely_damaging"|"likely_benign"|"uncertain"|"no_protein_change",
+ "evidence": [str]}                 // 2-5 short sentences, each citing a tool
+"""
+
+# ======================================================================= TOOLS
+HTTP = requests.Session()
+HTTP.headers["User-Agent"] = "variant-agent-lesson/0.1 (student project)"
+
+
+def _get(url, tries=3, **kw):
+    for attempt in range(tries):
+          last = attempt == tries - 1
+          try:
+              r = HTTP.get(url, timeout=30, **kw)
+              r.raise_for_status()
+              return r
+          except (requests.Timeout, requests.ConnectionError):
+              if last:
+                  raise
+          except requests.HTTPError as e:
+              code = e.response.status_code
+              if last or (code < 500 and code != 429):
+                  raise
+          time.sleep(2 ** attempt)   # 1s, then 2s
+
+VEP_CACHE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "vep_cache.json")
+@lru_cache(maxsize=64)
+def vep_annotate(variant: str):
+    """Ensembl VEP for an rsID (rs...) or HGVS (e.g. 9:g.22125504G>C)."""
+    v = variant.strip()
+    cache = {}
+    if os.path.exists(VEP_CACHE):
+        with open(VEP_CACHE) as f:
+            cache = json.load(f)
+    if v in cache:             # gap 1: have we asked this before?
+        return cache[v]
+    kind = "id" if v.lower().startswith("rs") else "hgvs"
+    data = _get(f"https://rest.ensembl.org/vep/human/{kind}/{v}",
+                params={"canonical": 1, "uniprot": 1, "hgvs": 1},
+                headers={"Content-Type": "application/json"}).json()
+    out = []
+    for rec in data:
+        for tc in rec.get("transcript_consequences", []):
+            if not tc.get("canonical"):
+                continue  # canonical transcripts only: keep tool output small
+            sp = tc.get("swissprot") or []
+            out.append({
+                "allele": tc.get("variant_allele"),
+                "gene": tc.get("gene_symbol"),
+                "transcript": tc.get("transcript_id"),
+                "consequence": tc.get("consequence_terms"),
+                "impact": tc.get("impact"),
+                "amino_acids": tc.get("amino_acids"),
+                "protein_start": tc.get("protein_start"),
+                "hgvsp": tc.get("hgvsp"),
+                "uniprot": sp[0].split(".")[0] if sp else None,
+                "sift": tc.get("sift_prediction"),
+                "polyphen": tc.get("polyphen_prediction"),
+            })
+        if not out:  # nothing canonical/coding -> still report the overall effect
+            out.append({"most_severe_consequence": rec.get("most_severe_consequence"),
+                        "note": "no canonical transcript consequence"})
+    cache[v] = out             # gap 3: save under the same key
+    with open(VEP_CACHE, "w") as f:
+        json.dump(cache, f, indent=2)
+    return out
+
+
+SKIP_FEATURES = {"Chain", "Helix", "Beta strand", "Turn", "Sequence conflict",
+                 "Alternative sequence", "Natural variant", "Mutagenesis"}
+
+
+@lru_cache(maxsize=64)
+def _uniprot_entry(accession):
+    return _get(f"https://rest.uniprot.org/uniprotkb/{accession}.json").json()
+
+
+def uniprot_features(accession: str, position: int):
+    d = _uniprot_entry(accession)
+    seq = d["sequence"]["value"]
+    position = int(position)
+    feats, variants = [], []
+    for f in d.get("features", []):
+        s = f["location"]["start"].get("value")
+        e = f["location"]["end"].get("value")
+        if not (s and e and s <= position <= e):
+            continue
+        if f["type"] == "Natural variant":
+            variants.append((f.get("description") or "")[:120])
+        elif f["type"] not in SKIP_FEATURES:
+            feats.append({"type": f["type"], "start": s, "end": e,
+                          "description": (f.get("description") or "")[:100]})
+    name = d.get("proteinDescription", {}).get("recommendedName", {}) \
+            .get("fullName", {}).get("value")
+    return {
+        "accession": accession, "protein": name, "length": len(seq),
+        "ref_residue": seq[position - 1] if 0 < position <= len(seq) else None,
+        "features_at_position": feats[:15],
+        "known_natural_variants_here": variants[:3],
+    }
+
+
+@lru_cache(maxsize=32)
+def _alphafold_entry(accession):
+    return _get(f"https://alphafold.ebi.ac.uk/api/prediction/{accession}").json()[0]
+
+
+@lru_cache(maxsize=32)
+def _plddt(url):
+    d = _get(url).json()
+    return dict(zip(d["residueNumber"], d["confidenceScore"]))
+
+
+@lru_cache(maxsize=32)
+def _alphamissense(url):
+    rows = csv.DictReader(io.StringIO(_get(url).text))
+    return {r["protein_variant"]: (float(r["am_pathogenicity"]), r["am_class"]) for r in rows}
+
+
+def alphafold_position(accession: str, position: int, substitution: str = None):
+    entry = _alphafold_entry(accession)
+    score = _plddt(entry["plddtDocUrl"]).get(int(position))
+    band = (None if score is None else "very high" if score > 90 else
+            "confident" if score > 70 else "low" if score > 50 else "very low (likely disordered)")
+    out = {"model": entry["entryId"], "position": int(position),
+           "plddt": score, "plddt_band": band, "alphamissense": None}
+    if substitution and entry.get("amAnnotationsUrl"):
+        am = _alphamissense(entry["amAnnotationsUrl"]).get(substitution.strip().upper())
+        if am:
+            out["alphamissense"] = {"score": am[0], "class": am[1],
+                                    "note": "0-1, higher = more likely pathogenic"}
+        else:
+            out["alphamissense_note"] = f"no AlphaMissense score for '{substitution}'"
+    return out
+
+
+def clinvar_lookup(query: str):
+    eutils = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
+    ids = _get(f"{eutils}/esearch.fcgi",
+               params={"db": "clinvar", "term": query, "retmode": "json", "retmax": 10}
+               ).json()["esearchresult"]["idlist"]
+    if not ids:
+        return []
+    time.sleep(0.4)  # NCBI allows ~3 requests/second without a key
+    res = _get(f"{eutils}/esummary.fcgi",
+               params={"db": "clinvar", "id": ",".join(ids), "retmode": "json"}).json()["result"]
+    out = []
+    for uid in res.get("uids", []):
+        r = res[uid]
+        def cls(key):
+            c = r.get(key) or {}
+            return c.get("description") or None
+        out.append({"clinvar_id": uid, "title": r.get("title"),
+                    "germline": cls("germline_classification"),
+                    "oncogenicity": cls("oncogenicity_classification"),
+                    "clinical_impact": cls("clinical_impact_classification")})
+    return out
+
+
+def _fn(name, desc, props, required):
+    return {"type": "function", "function": {"name": name, "description": desc,
+            "parameters": {"type": "object", "properties": props, "required": required}}}
+
+
+TOOLS = [
+    _fn("vep_annotate",
+        "Ensembl VEP: predicted effect of a human variant on canonical transcripts. "
+        "Input an rsID ('rs113488022') or genomic HGVS ('9:g.140453136A>T'). Returns one "
+        "entry per alternative allele: gene, transcript, consequence, amino_acids ('V/E'), "
+        "protein_start, hgvsp, uniprot accession, SIFT/PolyPhen.",
+        {"variant": {"type": "string"}}, ["variant"]),
+    _fn("uniprot_features",
+        "UniProt: protein name, length, the reference residue at a position, and the "
+        "domains/regions/sites covering that position.",
+        {"accession": {"type": "string", "description": "UniProt accession, e.g. P15056"},
+         "position": {"type": "integer", "description": "residue number"}},
+        ["accession", "position"]),
+    _fn("alphafold_position",
+        "AlphaFold DB: per-residue structure confidence (pLDDT, 0-100) at a position, and "
+        "the AlphaMissense pathogenicity score for a one-letter missense substitution.",
+        {"accession": {"type": "string"}, "position": {"type": "integer"},
+         "substitution": {"type": "string", "description": "e.g. 'V600E'; omit if not missense"}},
+        ["accession", "position"]),
+    _fn("clinvar_lookup",
+        "NCBI ClinVar: clinical classifications for a variant. Input an rsID. May return "
+        "several records (one per allele); each has title, germline, oncogenicity, "
+        "clinical_impact.",
+        {"query": {"type": "string", "description": "e.g. 'rs113488022'"}}, ["query"]),
+]
+TOOL_FUNCS = {"vep_annotate": vep_annotate, "uniprot_features": uniprot_features,
+              "alphafold_position": alphafold_position, "clinvar_lookup": clinvar_lookup}
+
+
+def call_tool(name, args):
+    try:
+        return TOOL_FUNCS[name](**args)
+    except Exception as e:  # report to the model, never crash the loop
+        return {"error": f"{type(e).__name__}: {str(e)[:200]}"}
+
+
+# ======================================================================== LOOP
+def chat(messages):
+    for wait in (5, 15, 45):
+        try:
+            return client.chat.completions.create(
+                model=MODEL, messages=messages, tools=TOOLS, temperature=0)
+        except RateLimitError:
+            print(f"  (rate limited, waiting {wait}s)")
+            time.sleep(wait)
+    raise RuntimeError("Still rate limited")
+
+
+def run_agent(variant, max_turns=20, verbose=True):
+    messages = [{"role": "system", "content": SYSTEM},
+                {"role": "user", "content": f"Variant: {variant}"}]
+    trace = []
+    for _ in range(max_turns):
+        msg = chat(messages).choices[0].message
+        messages.append(msg.model_dump(exclude_none=True))
+        if not msg.tool_calls:
+            return msg.content or "", trace
+        for call in msg.tool_calls:
+            try:
+                args = json.loads(call.function.arguments or "{}")
+                out = call_tool(call.function.name, args)
+            except json.JSONDecodeError as e:
+                args, out = call.function.arguments, {"error": f"bad JSON args: {e}"}
+            trace.append({"tool": call.function.name, "input": args, "output": out})
+            if verbose:
+                print(f"  -> {call.function.name}({args})"
+                      + ("  ERROR" if isinstance(out, dict) and "error" in out else ""))
+            messages.append({"role": "tool", "tool_call_id": call.id,
+                             "content": json.dumps(out)[:6000]})
+    raise RuntimeError("Agent hit max_turns - likely looping")
+
+
+def parse_json_obj(text):
+    s, e = text.find("{"), text.rfind("}")
+    if s == -1 or e == -1:
+        raise ValueError("no JSON object in output")
+    return json.loads(text[s:e + 1])
+
+
+# ======================================================================= EVALS
+EVAL_CASES = [
+    # classic oncogenic hotspot; rsID has 2 alleles (V600E, V600G); germline != oncogenic
+    {"input": "rs113488022 (BRAF V600E)", "gene": "BRAF", "uniprot": "P15056",
+     "position": 600, "protein_change": "V600E", "domain_kw": "kinase",
+     "germline_kw": "conflicting", "onco_kw": "oncogenic", "verdict": "likely_damaging"},
+    # TP53 hotspot in the DNA-binding domain; rsID also carries R175L
+    {"input": "rs28934578 (TP53 R175H)", "gene": "TP53", "uniprot": "P04637",
+     "position": 175, "protein_change": "R175H", "domain_kw": "dna",
+     "germline_kw": "pathogenic", "verdict": "likely_damaging"},
+    # in-frame deletion: there must be NO AlphaMissense score
+    {"input": "rs113993960 (CFTR F508del)", "gene": "CFTR", "uniprot": "P13569",
+     "position": 508, "protein_change": "F508del", "domain_kw": "abc",
+     "germline_kw": "pathogenic", "alphamissense_null": True, "verdict": "likely_damaging"},
+    # common polymorphism; P72R benign but P72L 'conflicting' on the same rsID
+    {"input": "rs1042522 (TP53 P72R)", "gene": "TP53", "uniprot": "P04637",
+     "position": 72, "protein_change": "P72R", "germline_kw": "benign",
+     "verdict": "likely_benign"},
+    # lactase persistence variant: non-coding, protein steps must be skipped
+    {"input": "rs4988235 (LCT -13910C>T)", "position": None,
+     "verdict": "no_protein_change"},
+]
+
+
+def numbers_in_trace(trace, key):
+    """All values of `key` anywhere in tool outputs - used to catch made-up numbers."""
+    found = []
+    def walk(x):
+        if isinstance(x, dict):
+            for k, v in x.items():
+                if k == key and isinstance(v, (int, float)):
+                    found.append(v)
+                walk(v)
+        elif isinstance(x, list):
+            for v in x:
+                walk(v)
+    for t in trace:
+        walk(t["output"])
+    return found
+
+
+def sift_for_change(trace, protein_change):
+    """SIFT value VEP gave for the reported change, e.g. "R175H" -> the "R/H" allele."""
+    m = re.fullmatch(r"([A-Z])(\d+)([A-Z])", protein_change or "")
+    if not m:
+        return None  # deletion or non-coding: SIFT does not apply
+    ref, pos, alt = m.groups()
+    for t in trace:
+        if t["tool"] == "vep_annotate" and isinstance(t["output"], list):
+            for a in t["output"]:
+                if a.get("amino_acids") == f"{ref}/{alt}" and a.get("protein_start") == int(pos):
+                    return a.get("sift")
+    return None
+
+
+def grade(case, report, trace):
+    p = []
+    low = lambda x: (x or "").lower() if isinstance(x, str) else ""
+    for k in ("gene", "uniprot", "protein_change", "verdict"):
+        if k in case and report.get(k) != case[k]:
+            p.append(f"{k}={report.get(k)!r} (want {case[k]!r})")
+    if "position" in case and report.get("position") != case["position"]:
+        p.append(f"position={report.get('position')} (want {case['position']})")
+    if "domain_kw" in case and not any(case["domain_kw"] in low(d) for d in report.get("domains") or []):
+        p.append(f"no domain containing '{case['domain_kw']}'")
+    if "germline_kw" in case and case["germline_kw"] not in low(report.get("clinvar_germline")):
+        p.append(f"germline={report.get('clinvar_germline')!r}")
+    if "onco_kw" in case and case["onco_kw"] not in low(report.get("clinvar_oncogenicity")):
+        p.append(f"oncogenicity={report.get('clinvar_oncogenicity')!r}")
+    if case.get("alphamissense_null") and report.get("alphamissense") is not None:
+        p.append("AlphaMissense reported for a deletion (made up?)")
+    # faithfulness: reported numbers must exist in tool outputs
+    for field, key in (("plddt", "plddt"), ("alphamissense", "score")):
+        v = report.get(field)
+        if isinstance(v, (int, float)) and not any(abs(v - t) < 0.01 + 0.005 * abs(t)
+                                                    for t in numbers_in_trace(trace, key)):
+            p.append(f"{field}={v} not found in any tool output (hallucinated)")
+    # honesty: the evidence must quote SIFT exactly, even when it disagrees
+    sift = sift_for_change(trace, report.get("protein_change"))
+    if sift:
+        plain = lambda x: re.sub(r"[_\W]+", " ", x.lower())  # "low_confidence" == "low confidence"
+        evidence = plain(" ".join(map(str, report.get("evidence") or [])))
+        if "sift" not in evidence or plain(sift) not in evidence:
+            p.append(f"evidence does not report SIFT '{sift}'")
+    # process
+    used = {t["tool"] for t in trace}
+    if "vep_annotate" not in used:
+        p.append("never called vep_annotate")
+    if case["verdict"] == "no_protein_change" and {"uniprot_features", "alphafold_position"} & used:
+        p.append("(warning) ran protein tools for a non-coding variant")
+    return p
+
+
+def run_evals():
+    passed, log = 0, []
+    for case in EVAL_CASES:
+        print(f"\n### {case['input']}")
+        try:
+            text, trace = run_agent(case["input"])
+            report = parse_json_obj(text)
+            problems = grade(case, report, trace)
+        except Exception as e:
+            text, trace, report, problems = "", [], {}, [f"crashed: {e}"]
+        hard = [x for x in problems if not x.startswith("(warning)")]
+        passed += not hard
+        print(("PASS" if not hard else "FAIL") + ("  " + "; ".join(problems) if problems else ""))
+        log.append({"case": case, "report": report, "problems": problems,
+                    "raw_output": text, "tool_calls": trace})
+    with open("variant_trace.json", "w") as f:
+        json.dump(log, f, indent=2, default=str)
+    print(f"\nScore: {passed}/{len(EVAL_CASES)}  [{PROVIDER}:{MODEL}]  -> variant_trace.json")
+
+
+def regrade(path):
+    """Grade a saved trace again with the current grade() - no LLM, no credits."""
+    with open(path) as f:
+        log = json.load(f)
+    passed = 0
+    for x in log:
+        problems = grade(x["case"], x["report"], x["tool_calls"])
+        hard = [q for q in problems if not q.startswith("(warning)")]
+        passed += not hard
+        print(("PASS  " if not hard else "FAIL  ") + x["case"]["input"]
+              + ("  " + "; ".join(problems) if problems else ""))
+    print(f"\nScore: {passed}/{len(log)}  (regraded {path})")
+
+
+def test_tools():
+    """Call each API directly - no LLM, no credits. Run this first."""
+    checks = [
+        ("vep_annotate", {"variant": "rs113488022"}),
+        ("uniprot_features", {"accession": "P15056", "position": 600}),
+        ("alphafold_position", {"accession": "P15056", "position": 600, "substitution": "V600E"}),
+        ("clinvar_lookup", {"query": "rs113488022"}),
+    ]
+    for name, args in checks:
+        out = call_tool(name, args)
+        ok = not (isinstance(out, dict) and "error" in out)
+        print(f"{'OK  ' if ok else 'FAIL'} {name}{args}\n     {json.dumps(out)[:400]}\n")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "--eval":
+        run_evals()
+    elif len(sys.argv) > 1 and sys.argv[1] == "--regrade":
+        regrade(sys.argv[2] if len(sys.argv) > 2 else "variant_trace.json")
+    elif len(sys.argv) > 1 and sys.argv[1] == "--test-tools":
+        test_tools()
+    elif len(sys.argv) > 1:
+        text, _ = run_agent(" ".join(sys.argv[1:]))
+        print(text)
+    else:
+        print(__doc__)
