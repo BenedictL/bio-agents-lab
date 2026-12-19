@@ -1,0 +1,208 @@
+{
+  "final_output": "```json\n[\n  {\"input\": \"TP53\", \"symbol\": \"TP53\", \"entrez\": \"7157\", \"name\": \"tumor protein p53\", \"summary\": \"This gene encodes a tumor suppressor protein containing transcriptional activation, DNA binding, and oligomerization domains; it responds to diverse cellular stresses to regulate target genes, inducing cell cycle arrest, apoptosis, senescence, or DNA repair.\", \"status\": \"ok\"},\n  {\"input\": \"BRCA1\", \"symbol\": \"BRCA1\", \"entrez\": \"672\", \"name\": \"BRCA1 DNA repair associated\", \"summary\": \"This gene encodes a nuclear phosphoprotein that maintains genomic stability and acts as a tumor suppressor, combining with other tumor suppressors, DNA damage sensors, and signal transducers in DNA repair.\", \"status\": \"ok\"},\n  {\"input\": \"p53\", \"symbol\": \"TP53\", \"entrez\": \"7157\", \"name\": \"tumor protein p53\", \"summary\": \"This gene encodes a tumor suppressor protein containing transcriptional activation, DNA binding, and oligomerization domains; it responds to diverse cellular stresses to regulate target genes, inducing cell cycle arrest, apoptosis, senescence, or DNA repair.\", \"status\": \"ok\"},\n  {\"input\": \"FAKEGENE123\", \"symbol\": null, \"entrez\": null, \"name\": null, \"summary\": null, \"status\": \"not_found\"},\n  {\"input\": \"1-Mar\", \"symbol\": \"MARCHF1\", \"entrez\": \"55016\", \"name\": \"membrane associated ring-CH-type finger 1\", \"summary\": \"MARCHF1 (formerly MARCH1) is a membrane-bound E3 ubiquitin ligase that adds ubiquitin to substrate proteins to signal their vesicular transport between membrane compartments, downregulating surface expression of targets such as MHC II.\", \"status\": \"excel_corrected\"}\n]\n```",
+  "tool_calls": [
+    {
+      "tool": "lookup_gene",
+      "input": {
+        "query": "TP53"
+      },
+      "output": [
+        {
+          "symbol": "TP53",
+          "name": "tumor protein p53",
+          "entrez": "7157",
+          "aliases": [
+            "BCC7",
+            "BMFS5",
+            "LFS1",
+            "P53",
+            "TRP53"
+          ],
+          "summary": "This gene encodes a tumor suppressor protein containing transcriptional activation, DNA binding, and oligomerization domains. The encoded protein responds to diverse cellular stresses to regulate expression of target genes, thereby inducing cell cycle arrest, apoptosis, senescence, DNA repair, or ch"
+        },
+        {
+          "symbol": "TP53TG1",
+          "name": "TP53 target 1",
+          "entrez": "11257",
+          "aliases": [
+            "LINC00096",
+            "NCRNA00096",
+            "P53TG1",
+            "P53TG1-D",
+            "TP53AP1",
+            "TP53LC12"
+          ],
+          "summary": ""
+        },
+        {
+          "symbol": "TP53RK",
+          "name": "TP53 regulating kinase",
+          "entrez": "112858",
+          "aliases": [
+            "BUD32",
+            "C20orf64",
+            "GAMOS4",
+            "Nori-2",
+            "Nori-2p",
+            "PRPK",
+            "TPRKB",
+            "dJ101A2"
+          ],
+          "summary": "Enables p53 binding activity and protein serine/threonine kinase activity. Involved in protein phosphorylation. Located in cytoplasm and nucleus. Part of EKC/KEOPS complex. Implicated in Galloway-Mowat syndrome 4. [provided by Alliance of Genome Resources, Apr 2022]"
+        },
+        {
+          "symbol": "TP53TG3B",
+          "name": "TP53 target 3B",
+          "entrez": "729355",
+          "aliases": null,
+          "summary": "Located in cytoplasm and nucleus. [provided by Alliance of Genome Resources, Apr 2022]"
+        },
+        {
+          "symbol": "TP53TG5",
+          "name": "TP53 target 5",
+          "entrez": "27296",
+          "aliases": [
+            "C20orf10",
+            "CLG01"
+          ],
+          "summary": "Located in chromosome and nucleolus. [provided by Alliance of Genome Resources, Apr 2022]"
+        }
+      ]
+    },
+    {
+      "tool": "lookup_gene",
+      "input": {
+        "query": "BRCA1"
+      },
+      "output": [
+        {
+          "symbol": "BRCA1",
+          "name": "BRCA1 DNA repair associated",
+          "entrez": "672",
+          "aliases": [
+            "BRCAI",
+            "BRCC1",
+            "BROVCA1",
+            "FANCS",
+            "IRIS",
+            "PNCA4",
+            "PPP1R53",
+            "PSCP",
+            "RNF53"
+          ],
+          "summary": "This gene encodes a 190 kD nuclear phosphoprotein that plays a role in maintaining genomic stability, and it also acts as a tumor suppressor. The BRCA1 gene contains 22 exons spanning about 110 kb of DNA. The encoded protein combines with other tumor suppressors, DNA damage sensors, and signal trans"
+        },
+        {
+          "symbol": "LOC111589215",
+          "name": "BRCA1 promoter region",
+          "entrez": "111589215",
+          "aliases": null,
+          "summary": "This record represents the shared regulatory region of the BRCA1 gene and its antisense transcript, NBR2. An intergenic element in this region functions as a bi-directional promoter whose activity is stimulated by estrogen and repressed by hypoxia and aryl hydrocarbons. This promoter is activated th"
+        },
+        {
+          "symbol": "BRAP",
+          "name": "BRCA1 associated protein",
+          "entrez": "8315",
+          "aliases": [
+            "BRAP2",
+            "IMP",
+            "RNF52"
+          ],
+          "summary": "The protein encoded by this gene was identified by its ability to bind to the nuclear localization signal of BRCA1 and other proteins. It is a cytoplasmic protein which may regulate nuclear targeting by retaining proteins with a nuclear localization signal in the cytoplasm. [provided by RefSeq, Jul "
+        },
+        {
+          "symbol": "LOC110485084",
+          "name": "BRCA1 intronic recombination region",
+          "entrez": "110485084",
+          "aliases": null,
+          "summary": "This region can undergo non-allelic homologous recombination (NAHR) with another region sharing high sequence similarity, the BCRA1P1 intergenic recombination region, which is located about 37 kb centromere-distal to this region on the reference genome. This region is found within an intron of the B"
+        },
+        {
+          "symbol": "BRCA1-OT1",
+          "name": "BRCA1 overlapping transcript 1",
+          "entrez": "101929767",
+          "aliases": null,
+          "summary": ""
+        }
+      ]
+    },
+    {
+      "tool": "lookup_gene",
+      "input": {
+        "query": "p53"
+      },
+      "output": [
+        {
+          "symbol": "PURPL",
+          "name": "p53 upregulated regulator of p53 levels",
+          "entrez": "643401",
+          "aliases": "LINC01021",
+          "summary": ""
+        },
+        {
+          "symbol": "TP53",
+          "name": "tumor protein p53",
+          "entrez": "7157",
+          "aliases": [
+            "BCC7",
+            "BMFS5",
+            "LFS1",
+            "P53",
+            "TRP53"
+          ],
+          "summary": "This gene encodes a tumor suppressor protein containing transcriptional activation, DNA binding, and oligomerization domains. The encoded protein responds to diverse cellular stresses to regulate expression of target genes, thereby inducing cell cycle arrest, apoptosis, senescence, DNA repair, or ch"
+        },
+        {
+          "symbol": "PRAL",
+          "name": "p53 regulation associated lncRNA",
+          "entrez": null,
+          "aliases": null,
+          "summary": ""
+        },
+        {
+          "symbol": "PINCR",
+          "name": "p53-induced noncoding RNA",
+          "entrez": "101927501",
+          "aliases": null,
+          "summary": ""
+        },
+        {
+          "symbol": "PRG1",
+          "name": "p53-responsive gene 1",
+          "entrez": "23574",
+          "aliases": null,
+          "summary": ""
+        }
+      ]
+    },
+    {
+      "tool": "lookup_gene",
+      "input": {
+        "query": "FAKEGENE123"
+      },
+      "output": []
+    },
+    {
+      "tool": "lookup_gene",
+      "input": {
+        "query": "1-Mar"
+      },
+      "output": {
+        "note": "'1-Mar' looks like an Excel date; searched 'MARCH1' instead",
+        "hits": [
+          {
+            "symbol": "MARCHF1",
+            "name": "membrane associated ring-CH-type finger 1",
+            "entrez": "55016",
+            "aliases": [
+              "MARCH-I",
+              "MARCH1",
+              "RNF171"
+            ],
+            "summary": "MARCH1 is a member of the MARCH family of membrane-bound E3 ubiquitin ligases (EC 6.3.2.19). MARCH proteins add ubiquitin (see MIM 191339) to target lysines in substrate proteins, thereby signaling their vesicular transport between membrane compartments. MARCH1 downregulates the surface expression o"
+          }
+        ]
+      }
+    }
+  ]
+}

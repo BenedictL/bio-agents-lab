@@ -59,6 +59,8 @@ Rules:
 - If a lookup returns several hits, prefer an exact symbol match. If there is
   no clear winner, set status "ambiguous".
 - If nothing matches, set status "not_found". Do not guess.
+- If lookup_gene returns a "note" saying it corrected an Excel date, use its
+  "hits" as usual but set status "excel_corrected".
 
 Output: finish with ONLY a JSON list, one object per input, in input order:
 {"input": str, "symbol": str|null, "entrez": str|null, "name": str|null,
@@ -88,15 +90,32 @@ TOOLS = [{"type": "function", "function": {
 }}]
 
 
+EXCEL_MONTHS = {"Mar": "MARCH", "Sep": "SEPT", "Dec": "DEC"}
+
+
+def excel_date_to_gene(query):
+    """'1-Mar' -> 'MARCH1'. Returns None if query is not an Excel date."""
+    parts = query.split("-")
+    if len(parts) != 2:
+        return None
+    number, month = parts
+    month = month.capitalize()  # the model may send "1-mar"
+    if not number.isdigit() or month not in EXCEL_MONTHS:
+        return None
+    return EXCEL_MONTHS[month] + number
+
+
 def lookup_gene(query: str):
+    fixed = excel_date_to_gene(query)
+    search = fixed if fixed else query
     r = requests.get(
         "https://mygene.info/v3/query",
-        params={"q": query, "species": "human", "size": 5,
+        params={"q": search, "species": "human", "size": 5,
                 "fields": "symbol,name,entrezgene,alias,summary"},
         timeout=15,
     )
     r.raise_for_status()
-    return [
+    hits = [
         {
             "symbol": h.get("symbol"),
             "name": h.get("name"),
@@ -106,6 +125,10 @@ def lookup_gene(query: str):
         }
         for h in r.json().get("hits", [])
     ]
+    if fixed:
+        return {"note": f"'{query}' looks like an Excel date; searched '{fixed}' instead",
+                "hits": hits}
+    return hits
 
 
 TOOL_FUNCS = {"lookup_gene": lookup_gene}
