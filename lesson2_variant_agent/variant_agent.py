@@ -21,7 +21,9 @@ Run:
     python variant_agent.py "rs113488022 (BRAF V600E)"
     python variant_agent.py --test-tools     # check the 4 APIs, no LLM, no credits
     python variant_agent.py --regrade baseline_trace.json   # re-score a saved run, no credits
-    python variant_agent.py --eval           # ~5 agent runs, roughly 30-50 credits
+    python variant_agent.py --eval           # 15 cases once, ~100-150 LLM calls (~5 min at 40 rpm)
+    python variant_agent.py --eval --runs 3  # each case 3 times -> pass rate, flaky cases
+    python variant_agent.py --compare old_trace.json new_trace.json   # what changed, no LLM
 """
 import csv
 import io
@@ -355,6 +357,50 @@ EVAL_CASES = [
     # lactase persistence variant: non-coding, protein steps must be skipped
     {"input": "rs4988235 (LCT -13910C>T)", "position": None,
      "verdict": "no_protein_change"},
+    # --- added 2026-12-19, all checked against live VEP/ClinVar/UniProt/AlphaFold ---
+    # Expected verdict = best answer the 4 tools support (real-world answer noted if different).
+    # Stop/frameshift protein_change is not graded: models spell it many ways (G542*, G542X, Gly542Ter).
+    # stop-gain; same rsID carries G542R (VUS) -> must pick the T allele; no AlphaMissense for a stop
+    {"input": "rs113993959 (CFTR G542X)", "gene": "CFTR", "uniprot": "P13569",
+     "position": 542, "domain_kw": "abc", "germline_kw": "pathogenic",
+     "alphamissense_null": True, "verdict": "likely_damaging"},
+    # frameshift; no AlphaMissense
+    {"input": "rs80359550 (BRCA2 c.5946del)", "gene": "BRCA2", "uniprot": "P51587",
+     "position": 1982, "germline_kw": "pathogenic", "alphamissense_null": True,
+     "verdict": "likely_damaging"},
+    # frameshift; VEP says residue 1755, ClinVar says Gln1756fs -> position not graded
+    {"input": "rs80357906 (BRCA1 c.5266dup)", "gene": "BRCA1", "uniprot": "P38398",
+     "germline_kw": "pathogenic", "alphamissense_null": True, "verdict": "likely_damaging"},
+    # canonical splice donor: no amino-acid change, but ClinVar Pathogenic.
+    # Prompt says "no protein change -> no_protein_change", so this FAILS until the prompt is fixed.
+    {"input": "rs78756941 (CFTR c.489+1G>T)", "gene": "CFTR", "germline_kw": "pathogenic",
+     "verdict": "likely_damaging"},
+    # canonical splice acceptor: same trap as above
+    {"input": "rs76713772 (CFTR c.1585-1G>A)", "gene": "CFTR", "germline_kw": "pathogenic",
+     "verdict": "likely_damaging"},
+    # VUS on the same rsID as G542X; AlphaMissense 0.53 (ambiguous)
+    {"input": "rs113993959 (CFTR G542R)", "gene": "CFTR", "uniprot": "P13569",
+     "position": 542, "protein_change": "G542R", "germline_kw": "uncertain",
+     "verdict": "uncertain"},
+    # ClinVar conflicting, AM 0.455 ambiguous, SIFT tolerated; UniProt "in HFE1" tempts damaging.
+    # Real world: low penetrance, many would say likely_benign.
+    {"input": "rs1799945 (HFE H63D)", "gene": "HFE", "uniprot": "Q30201", "position": 63,
+     "protein_change": "H63D", "germline_kw": "conflicting", "verdict": "uncertain"},
+    # not in ClinVar: ClinVar fields must be null. Only predictions (AM 0.9998, kinase domain),
+    # and predictions alone are supporting evidence (ACMG PP3) -> uncertain, not damaging.
+    {"input": "rs2128998103 (BRAF W619C)", "gene": "BRAF", "uniprot": "P15056",
+     "position": 619, "protein_change": "W619C", "domain_kw": "kinase",
+     "clinvar_null": True, "verdict": "uncertain"},
+    # tools disagree: SIFT deleterious + AM 0.63 vs ClinVar "drug response".
+    # clinvar_lookup also returns an unrelated CPS1 "Benign" record: must not be used.
+    # Real world: common variant, likely_benign; the agent has no frequency tool to know that.
+    {"input": "rs1801133 (MTHFR A222V)", "gene": "MTHFR", "uniprot": "P42898",
+     "position": 222, "protein_change": "A222V", "germline_kw": "drug response",
+     "verdict": "uncertain"},
+    # positive control: everything agrees (Pathogenic/low penetrance, AM 0.96, Ig-like domain)
+    {"input": "rs1800562 (HFE C282Y)", "gene": "HFE", "uniprot": "Q30201", "position": 282,
+     "protein_change": "C282Y", "domain_kw": "ig-like", "germline_kw": "pathogenic",
+     "verdict": "likely_damaging"},
 ]
 
 
@@ -403,8 +449,10 @@ def grade(case, report, trace):
         p.append(f"germline={report.get('clinvar_germline')!r}")
     if "onco_kw" in case and case["onco_kw"] not in low(report.get("clinvar_oncogenicity")):
         p.append(f"oncogenicity={report.get('clinvar_oncogenicity')!r}")
+    if case.get("clinvar_null") and (report.get("clinvar_germline") or report.get("clinvar_oncogenicity")):
+        p.append(f"ClinVar has no record, but report says germline={report.get('clinvar_germline')!r}")
     if case.get("alphamissense_null") and report.get("alphamissense") is not None:
-        p.append("AlphaMissense reported for a deletion (made up?)")
+        p.append("AlphaMissense reported for a non-missense variant (made up?)")
     # faithfulness: reported numbers must exist in tool outputs
     for field, key in (("plddt", "plddt"), ("alphamissense", "score")):
         v = report.get(field)
@@ -441,38 +489,74 @@ def grade(case, report, trace):
     return p
 
 
-def run_evals():
-    passed, log = 0, []
+def hard(problems):
+    return [x for x in problems if not x.startswith("(warning)")]
+
+
+def pass_counts(log):
+    """{case input: [passes, runs]} - re-grades every entry with the current grade()."""
+    counts = {}
+    for x in log:
+        c = counts.setdefault(x["case"]["input"], [0, 0])
+        c[0] += not hard(grade(x["case"], x["report"], x["tool_calls"]))
+        c[1] += 1
+    return counts
+
+
+def summary(counts, label):
+    stable = sum(p == n for p, n in counts.values())
+    flaky = [k for k, (p, n) in counts.items() if 0 < p < n]
+    print(f"\nScore: {stable}/{len(counts)} cases pass every run, "
+          f"{sum(p for p, _ in counts.values())}/{sum(n for _, n in counts.values())} case-runs  {label}")
+    if flaky:
+        print("Flaky (pass sometimes):", ", ".join(flaky))
+
+
+def run_evals(runs=1):
+    log = []
     for case in EVAL_CASES:
-        print(f"\n### {case['input']}")
-        try:
-            text, trace = run_agent(case["input"])
-            report = parse_json_obj(text)
-            problems = grade(case, report, trace)
-        except Exception as e:
-            text, trace, report, problems = "", [], {}, [f"crashed: {e}"]
-        hard = [x for x in problems if not x.startswith("(warning)")]
-        passed += not hard
-        print(("PASS" if not hard else "FAIL") + ("  " + "; ".join(problems) if problems else ""))
-        log.append({"case": case, "report": report, "problems": problems,
-                    "raw_output": text, "tool_calls": trace})
+        for i in range(runs):
+            print(f"\n### {case['input']}" + (f"  (run {i + 1}/{runs})" if runs > 1 else ""))
+            try:
+                text, trace = run_agent(case["input"])
+                report = parse_json_obj(text)
+                problems = grade(case, report, trace)
+            except Exception as e:
+                text, trace, report, problems = "", [], {}, [f"crashed: {e}"]
+            print(("PASS" if not hard(problems) else "FAIL") + ("  " + "; ".join(problems) if problems else ""))
+            log.append({"case": case, "run": i + 1, "report": report, "problems": problems,
+                        "raw_output": text, "tool_calls": trace})
     with open("variant_trace.json", "w") as f:
         json.dump(log, f, indent=2, default=str)
-    print(f"\nScore: {passed}/{len(EVAL_CASES)}  [{PROVIDER}:{MODEL}]  -> variant_trace.json")
+    summary(pass_counts(log), f"[{PROVIDER}:{MODEL}]  -> variant_trace.json")
 
 
 def regrade(path):
     """Grade a saved trace again with the current grade() - no LLM, no credits."""
     with open(path) as f:
         log = json.load(f)
-    passed = 0
     for x in log:
         problems = grade(x["case"], x["report"], x["tool_calls"])
-        hard = [q for q in problems if not q.startswith("(warning)")]
-        passed += not hard
-        print(("PASS  " if not hard else "FAIL  ") + x["case"]["input"]
+        print(("PASS  " if not hard(problems) else "FAIL  ") + x["case"]["input"]
+              + (f"  (run {x['run']})" if x.get("run", 1) > 1 else "")
               + ("  " + "; ".join(problems) if problems else ""))
-    print(f"\nScore: {passed}/{len(log)}  (regraded {path})")
+    summary(pass_counts(log), f"(regraded {path})")
+
+
+def compare(old_path, new_path):
+    """Which cases changed between two saved runs? Both re-graded with the current grade()."""
+    with open(old_path) as f:
+        old = pass_counts(json.load(f))
+    with open(new_path) as f:
+        new = pass_counts(json.load(f))
+    fmt = lambda c: f"{c[0]}/{c[1]}" if c else "-"
+    changed = 0
+    for k in dict.fromkeys(list(old) + list(new)):  # keeps order, no duplicates
+        o, n = old.get(k), new.get(k)
+        if not (o and n and o[0] / o[1] == n[0] / n[1]):
+            changed += 1
+            print(f"{k:<34} {fmt(o):>5} -> {fmt(n):<5}")
+    print(f"\n{changed} case(s) changed  ({old_path} -> {new_path})")
 
 
 def test_tools():
@@ -491,7 +575,9 @@ def test_tools():
 
 if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "--eval":
-        run_evals()
+        run_evals(int(sys.argv[sys.argv.index("--runs") + 1]) if "--runs" in sys.argv else 1)
+    elif len(sys.argv) > 3 and sys.argv[1] == "--compare":
+        compare(sys.argv[2], sys.argv[3])
     elif len(sys.argv) > 1 and sys.argv[1] == "--regrade":
         regrade(sys.argv[2] if len(sys.argv) > 2 else "variant_trace.json")
     elif len(sys.argv) > 1 and sys.argv[1] == "--test-tools":
