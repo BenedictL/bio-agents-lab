@@ -59,6 +59,9 @@ Workflow (follow in order, skip steps that do not apply):
      (e.g. "V600E"), use ONLY the allele whose amino_acids/hgvsp match it.
    - If there is no protein change (intronic, intergenic, UTR, regulatory), STOP the
      protein steps: set protein fields to null and verdict "no_protein_change".
+   - Exception: if the consequence is splice_donor_variant or splice_acceptor_variant
+     (canonical splice site), the protein can still be broken. Skip the protein steps
+     as above, but do NOT use "no_protein_change": base the verdict on clinvar_lookup.
 2. uniprot_features(accession, position) -> domains and sites at that residue.
    Check that ref_residue matches the reference amino acid. If not, say so in evidence.
 3. alphafold_position(accession, position, substitution) -> pLDDT and AlphaMissense.
@@ -80,10 +83,11 @@ Rules:
 - No tool returns population frequency. Never call a variant common, rare, or a
   polymorphism unless a tool result uses that word.
 - Verdict:
-  "likely_damaging": strong evidence (e.g. ClinVar pathogenic/oncogenic, or a
-    critical domain plus high AlphaMissense).
+  "likely_damaging": ClinVar pathogenic or oncogenic. Domain and AlphaMissense can
+    support this, but are not enough on their own.
   "likely_benign": ClinVar benign or low AlphaMissense in a disordered region.
-  "uncertain": evidence is weak or conflicting.
+  "uncertain": evidence is weak or conflicting, or ClinVar has no record and only
+    predictions (SIFT, AlphaMissense, domains) are available.
   "no_protein_change": the variant does not change the protein.
 
 Final answer: ONLY one JSON object:
