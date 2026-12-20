@@ -2,3 +2,4 @@ __pycache__/
 *.pyc
 .env
 CLAUDE.md
+lesson1_gene_agent/test_excel.py
