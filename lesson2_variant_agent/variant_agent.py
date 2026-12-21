@@ -414,6 +414,12 @@ EVAL_CASES = [
     {"input": "rs1800562 (HFE C282Y)", "gene": "HFE", "uniprot": "Q30201", "position": 282,
      "protein_change": "C282Y", "domain_kw": "ig-like", "germline_kw": "pathogenic",
      "verdict": "likely_damaging"},
+    # predictions-only benign: not in ClinVar, SIFT tolerated, AM 0.208 (LBen), pLDDT 39.9,
+    # UniProt "Disordered" 1-286. Predictions alone are supporting evidence (ACMG BP4) -> uncertain,
+    # mirroring W619C. The prompt also allows likely_benign here, so this may FAIL until it is fixed.
+    {"input": "rs368404370 (FUS S110L)", "gene": "FUS", "uniprot": "P35637", "position": 110,
+     "protein_change": "S110L", "domain_kw": "disordered", "clinvar_null": True,
+     "verdict": "uncertain"},
 ]
 
 

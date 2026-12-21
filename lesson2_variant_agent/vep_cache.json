@@ -589,5 +589,37 @@
       "sift": "deleterious_low_confidence",
       "polyphen": "probably_damaging"
     }
+  ],
+  "rs368404370": [
+    {
+      "allele": "T",
+      "gene": "FUS",
+      "transcript": "ENST00000254108",
+      "consequence": [
+        "missense_variant"
+      ],
+      "impact": "MODERATE",
+      "amino_acids": "S/L",
+      "protein_start": 110,
+      "hgvsp": "ENSP00000254108.8:p.Ser110Leu",
+      "uniprot": "P35637",
+      "sift": "tolerated",
+      "polyphen": "unknown"
+    },
+    {
+      "allele": "T",
+      "gene": null,
+      "transcript": "ENST00000564743",
+      "consequence": [
+        "upstream_gene_variant"
+      ],
+      "impact": "MODIFIER",
+      "amino_acids": null,
+      "protein_start": null,
+      "hgvsp": null,
+      "uniprot": null,
+      "sift": null,
+      "polyphen": null
+    }
   ]
 }
